@@ -1,0 +1,45 @@
+local Players = game:GetService("Players")
+
+-- Main function to lasso a player invisibly
+local function lassoPlayer(hostCharacter, targetCharacter)
+	local hostRoot = hostCharacter:FindFirstChild("HumanoidRootPart")
+	local targetRoot = targetCharacter:FindFirstChild("HumanoidRootPart")
+	
+	if not hostRoot or not targetRoot then return end
+	
+	-- Clear any existing lasso components to prevent duplicates
+	if hostRoot:FindFirstChild("LassoAttachment") then hostRoot.LassoAttachment:Destroy() end
+	if targetRoot:FindFirstChild("LassoAttachment") then targetRoot.LassoAttachment:Destroy() end
+	if hostRoot:FindFirstChild("InvisibleLasso") then hostRoot.InvisibleLasso:Destroy() end
+
+	-- Create Physics Attachments
+	local hostAttachment = Instance.new("Attachment")
+	hostAttachment.Name = "LassoAttachment"
+	hostAttachment.Parent = hostRoot
+
+	local targetAttachment = Instance.new("Attachment")
+	targetAttachment.Name = "LassoAttachment"
+	targetAttachment.Parent = targetRoot
+
+	-- Create Physics Constraint (Rope)
+	local rope = Instance.new("RopeConstraint")
+	rope.Name = "InvisibleLasso"
+	rope.Attachment0 = hostAttachment
+	rope.Attachment1 = targetAttachment
+	
+	-- Configuration
+	rope.Length = 10 -- Maximum distance the target can move away
+	rope.Restitution = 0.5 -- Bounciness when hitting the rope limit
+	rope.Visible = false -- Makes the rope completely invisible
+	
+	rope.Parent = hostRoot
+end
+
+-- Function to release the lasso
+local function releaseLasso(hostCharacter)
+	local hostRoot = hostCharacter:FindFirstChild("HumanoidRootPart")
+	if hostRoot then
+		if hostRoot:FindFirstChild("LassoAttachment") then hostRoot.LassoAttachment:Destroy() end
+		if hostRoot:FindFirstChild("InvisibleLasso") then hostRoot.InvisibleLasso:Destroy() end
+	end
+end
